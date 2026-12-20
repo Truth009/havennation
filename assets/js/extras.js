@@ -94,6 +94,42 @@
     dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
   }
 
+  /* ---------- phones: the apps are for Windows, so offer to send the link instead ---------- */
+  const ua = navigator.userAgent;
+  const isPhone = new URLSearchParams(location.search).has("phone") || /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || !/Windows|Macintosh|X11|CrOS/.test(ua);
+  const lead = $("#leadDialog"), lf = $("#leadForm");
+  if (isPhone && lead) {
+    document.documentElement.classList.add("is-phone");
+    let leadApp = APPS[0];
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a.dl[data-kind="exe"]'); if (!a) return;
+      e.preventDefault(); leadApp = byKey[a.dataset.dl] || APPS[0];
+      lead.style.setProperty("--c4", leadApp.c[1]);
+      $("#leadIcon").src = `assets/icons/${leadApp.key}.png`;
+      lead.querySelectorAll("[data-appname]").forEach((x) => (x.textContent = leadApp.name));
+      lf.querySelector(".lead-fields").hidden = false; lf.querySelector(".lead-done").hidden = true;
+      lead.showModal();
+    }, true);
+    lf.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = lf.elements, phone = f.phone.value.trim(), name = f.name.value.trim();
+      lf.querySelector(".lead-fields").hidden = true; lf.querySelector(".lead-done").hidden = false;
+      $("#leadWa").href = wa(`Hello Haven Nation, please send me the ${leadApp.name} download link.`);
+      const msg = `Send the ${leadApp.name} download link to ${name || "a visitor"} on WhatsApp: ${phone}`;
+      try {
+        if (!REVIEW_KEY) throw 0;
+        await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ access_key: REVIEW_KEY, subject: `New lead: ${leadApp.name} — ${phone}`, from_name: "Haven Nation website", message: msg, app: leadApp.name, whatsapp: phone, name, business: f.business.value.trim(), page: location.href }) });
+      } catch { window.open(wa(msg), "_blank", "noopener"); }
+      lf.reset();
+    });
+    lead.addEventListener("click", (e) => { if (e.target === lead || e.target.closest("[data-close]")) lead.close(); });
+    $("#leadCopy").addEventListener("click", async (e) => {
+      const link = `${location.origin}${location.pathname}?app=${leadApp.key}`;
+      try { await navigator.clipboard.writeText(link); e.currentTarget.textContent = "Link copied ✓"; } catch { prompt("Copy this link:", link); }
+    });
+  }
+
   /* ---------- chat helper ---------- */
   const chat = $("#chat"), body = $("#chatBody"), input = $("#chatInput");
   if (!chat) return;

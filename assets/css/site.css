@@ -413,3 +413,14 @@ h1, h2, h3, .stat b, [data-count], .step-n, .marquee-track span { font-variant-n
 .sc-rate span, .sc-rate b { margin-left: 10px; }
 .sc-rate b { color: #fff; } .sc-rate a { margin-left: 6px; color: var(--a4, var(--gold)); font-weight: 700; }
 .rv-sent-stars { font-size: 30px; letter-spacing: 4px; color: #f5c04e; text-shadow: 0 0 16px rgba(245, 192, 78, .5); }
+.lead-head { display: flex; align-items: center; gap: 14px; padding-right: 36px; }
+.lead-head img { border-radius: 14px; box-shadow: 0 8px 24px color-mix(in srgb, var(--c4, var(--gold)) 35%, transparent); }
+.lead-head h3 { font-size: 24px; }
+.lead-dialog .hint b { color: var(--c4, var(--gold)); }
+.lead-dialog .fine { font-size: 12px; color: var(--dim); text-align: center; }
+.lead-dialog .btn-ghost { justify-content: center; }
+.lead-done .rv-sent-stars { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgba(61, 220, 132, .12); color: #3ddc84; text-shadow: none; letter-spacing: 0; }
+.lead-fields { display: grid; gap: 14px; }
+.lead-dialog .btn { width: 100%; justify-content: center; }
+.lead-done .btn { width: auto; min-width: 200px; }
+@media (max-width: 480px) { .lead-head h3 { font-size: 21px; } .lead-dialog form { padding: 24px 20px 20px; } }

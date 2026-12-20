@@ -121,7 +121,14 @@
     const was = inView; inView = e.isIntersecting;
     if (inView && !was && auto) show(cur < 0 ? 0 : cur);
   }, { threshold: 0.35 }).observe(sc);
-  show(0);
+  // Ad links: ?app=pharmhaven opens the page on that app (showcase + its screens).
+  const want = new URLSearchParams(location.search).get("app");
+  const wi = APPS.findIndex((a) => a.key === want);
+  if (wi >= 0) {
+    show(wi, true);
+    document.title = `${APPS[wi].name} — ${APPS[wi].for} | Haven Nation`;
+    addEventListener("load", () => setTimeout(() => sc.scrollIntoView({ behavior: "smooth", block: "start" }), 350));
+  } else show(0);
   document.addEventListener("click", (e) => {
     const m = e.target.closest("[data-show]"); if (!m) return;
     const i = APPS.findIndex((a) => a.key === m.dataset.show);

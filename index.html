@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=Unbounded:wght@900&family=Geist+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=3">
+  <link rel="stylesheet" href="assets/css/site.css?v=5">
 </head>
 <body>
   <a class="skip" href="#apps">Skip to the apps</a>
@@ -264,6 +264,22 @@
     </form>
   </dialog>
 
+  <dialog class="rv-dialog lead-dialog" id="leadDialog">
+    <form id="leadForm" method="dialog">
+      <button class="x" type="button" data-close aria-label="Close">×</button>
+      <div class="lead-fields">
+        <div class="lead-head"><img id="leadIcon" src="assets/icons/tillhaven.png" alt="" width="56" height="56"><div><h3><span data-appname>Tillhaven</span> runs on your computer</h3></div></div>
+        <p class="hint">You're on a phone, and <b data-appname>Tillhaven</b> is a Windows app. Leave your WhatsApp number and we'll send you the download link to open on your computer, and help you set it up.</p>
+        <label>Your WhatsApp number<input name="phone" type="tel" inputmode="tel" required minlength="9" maxlength="20" placeholder="e.g. 0772 123 456"></label>
+        <div class="two"><label>Your name<input name="name" maxlength="60" placeholder="e.g. Grace"></label><label>Business<input name="business" maxlength="80" placeholder="e.g. CityCare Pharmacy"></label></div>
+        <button class="btn btn-gold" type="submit">Send me the link</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="leadCopy">Copy the link instead</button>
+        <p class="fine">We only use your number to send the link and help you start. No spam.</p>
+      </div>
+      <div class="lead-done rv-sent" hidden><div class="rv-sent-stars">✓</div><h3>Done! Check your WhatsApp.</h3><p>We'll send you the <b data-appname>Tillhaven</b> link soon. Open it on your Windows computer and use it free for 21 days.</p><a class="btn btn-gold btn-sm" id="leadWa" href="#" target="_blank" rel="noopener">Chat with us now</a><button class="btn btn-ghost btn-sm" type="button" data-close>Close</button></div>
+    </form>
+  </dialog>
+
   <div class="chat" id="chat">
     <section class="chat-panel" aria-label="Chat with Haven Nation">
       <header class="chat-head">
@@ -280,9 +296,9 @@
     </button>
   </div>
 
-  <script src="assets/js/apps.js?v=3"></script>
-  <script src="assets/js/reviews.js?v=3"></script>
-  <script src="assets/js/site.js?v=3"></script>
-  <script src="assets/js/extras.js?v=3"></script>
+  <script src="assets/js/apps.js?v=5"></script>
+  <script src="assets/js/reviews.js?v=5"></script>
+  <script src="assets/js/site.js?v=5"></script>
+  <script src="assets/js/extras.js?v=5"></script>
 </body>
 </html>
