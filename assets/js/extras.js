@@ -1,0 +1,132 @@
+// Reviews (real ones from reviews.js) and the chat helper that hands over to WhatsApp.
+(() => {
+  const APPS = window.HN_APPS || [], REVIEWS = window.HN_REVIEWS || [];
+  const WA = "971563593858";
+  // Free key from web3forms.com (made with your own email). With it, reviews arrive by email silently.
+  // Without it, the review is handed to WhatsApp after the thank-you so none are lost.
+  const REVIEW_KEY = "8e05f419-dd24-4a35-ba0d-6a709fb99c62";
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const wa = (text) => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+  const byKey = Object.fromEntries(APPS.map((a) => [a.key, a]));
+  const starRow = (n) => `<span class="rstars" aria-label="${n} out of 5 stars">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= Math.round(n) ? "on" : ""}">★</i>`).join("")}</span>`;
+
+  /* ---------- rating on each app card ---------- */
+  APPS.forEach((a) => {
+    const top = $(`#app-${a.key} .card-top`); if (!top) return;
+    const rs = REVIEWS.filter((r) => r.app === a.key);
+    const el = document.createElement("div"); el.className = "rating";
+    if (rs.length) {
+      const avg = rs.reduce((s, r) => s + r.stars, 0) / rs.length;
+      el.innerHTML = `${starRow(avg)}<b>${avg.toFixed(1)}</b><a href="#reviews" data-rv="${a.key}">${rs.length} review${rs.length > 1 ? "s" : ""}</a>`;
+    } else {
+      el.innerHTML = `${starRow(0)}<a href="#reviews" data-write="${a.key}">Be the first to review</a>`;
+    }
+    top.after(el);
+  });
+
+  /* ---------- reviews section ---------- */
+  const tabs = $("#rvTabs"), list = $("#rvList");
+  let filter = "all";
+  function renderTabs() {
+    tabs.hidden = !REVIEWS.length;
+    const used = APPS.filter((a) => REVIEWS.some((r) => r.app === a.key));
+    tabs.innerHTML = [`<button class="rv-tab${filter === "all" ? " on" : ""}" data-f="all">All apps</button>`]
+      .concat(APPS.map((a) => { const n = REVIEWS.filter((r) => r.app === a.key).length;
+        return `<button class="rv-tab${filter === a.key ? " on" : ""}" data-f="${a.key}" style="--c4:${a.c[1]}"><img src="assets/icons/${a.key}.png" alt="">${esc(a.name)}${n ? ` <span>${n}</span>` : ""}</button>`; })).join("");
+    void used;
+  }
+  function renderList() {
+    const rs = REVIEWS.filter((r) => filter === "all" || r.app === filter);
+    if (!rs.length) {
+      const a = byKey[filter];
+      list.innerHTML = `<div class="rv-empty"><div class="rv-empty-stars">${starRow(5)}</div>
+        <h3>${a ? `No ${esc(a.name)} reviews yet.` : "Our first reviews are on the way."}</h3>
+        <p>We only show reviews from real customers. Using ${a ? esc(a.name) : "a Haven app"}? Tell other business owners how it's going.</p>
+        <button class="btn btn-gold btn-sm" data-write="${a ? a.key : ""}">Write a review</button></div>`;
+      return;
+    }
+    list.innerHTML = rs.map((r, i) => { const a = byKey[r.app] || { name: r.app, c: ["#f2b544", "#f2b544", "#f2b544", "#f2b544"], key: r.app };
+      return `<figure class="rv reveal in" style="--c4:${a.c[1]};--d:${(i % 3) * .06}s">
+        <div class="rv-top">${starRow(r.stars)}<span class="rv-app"><img src="assets/icons/${a.key}.png" alt="">${esc(a.name)}</span></div>
+        <blockquote>“${esc(r.text)}”</blockquote>
+        <figcaption><b>${esc(r.name)}</b>${esc([r.business, r.town].filter(Boolean).join(" · "))}${r.date ? `<time>${esc(r.date)}</time>` : ""}</figcaption></figure>`; }).join("");
+  }
+  if (tabs && list) {
+    renderTabs(); renderList();
+    tabs.addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; renderTabs(); renderList(); });
+  }
+  document.addEventListener("click", (e) => {
+    const r = e.target.closest("[data-rv]"); if (r && tabs) { filter = r.dataset.rv; renderTabs(); renderList(); }
+    const w = e.target.closest("[data-write]"); if (w) { e.preventDefault(); openReview(w.dataset.write, +w.dataset.stars || 5); }
+  });
+
+  /* ---------- write a review (sent to us on WhatsApp, we add it after checking) ---------- */
+  const dlg = $("#rvDialog"), form = $("#rvForm");
+  const sel = form && form.elements.app;
+  if (sel) sel.innerHTML = APPS.map((a) => `<option value="${a.key}">${esc(a.name)}</option>`).join("");
+  let stars = 5;
+  const paint = () => form.querySelectorAll(".pick i").forEach((s, i) => s.classList.toggle("on", i < stars));
+  function openReview(key, n = 5) {
+    if (!dlg) return;
+    if (key && sel) sel.value = key;
+    stars = n; paint(); form.querySelector(".rv-sent").hidden = true; form.querySelector(".rv-fields").hidden = false;
+    dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+  }
+  if (form) {
+    form.querySelector(".pick").addEventListener("click", (e) => { const s = e.target.closest("i"); if (!s) return; stars = +s.dataset.s; paint(); });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = form.elements, a = byKey[f.app.value];
+      const who = [f.name.value.trim(), f.business.value.trim(), f.town.value.trim()].filter(Boolean).join(", ");
+      const text = `⭐ Review for ${a.name} — ${"★".repeat(stars)}${"☆".repeat(5 - stars)} (${stars}/5)\n\n"${f.text.value.trim()}"\n\n— ${who}`;
+      form.querySelector(".rv-fields").hidden = true; form.querySelector(".rv-sent").hidden = false;
+      if (REVIEW_KEY) {
+        try {
+          await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ access_key: REVIEW_KEY, subject: `New review: ${a.name} ${stars}/5`, from_name: "Haven Nation website", app: a.name, stars, review: f.text.value.trim(), name: f.name.value.trim(), business: f.business.value.trim(), town: f.town.value.trim() }) });
+        } catch { window.open(wa(text), "_blank", "noopener"); }
+      } else {
+        setTimeout(() => window.open(wa(text), "_blank", "noopener"), 1200);
+      }
+      form.reset();
+    });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
+  }
+
+  /* ---------- chat helper ---------- */
+  const chat = $("#chat"), body = $("#chatBody"), input = $("#chatInput");
+  if (!chat) return;
+  const bubble = (html, who = "bot") => { const d = document.createElement("div"); d.className = `msg ${who}`; d.innerHTML = html; body.appendChild(d); body.scrollTop = body.scrollHeight; return d; };
+  const typing = (fn, ms = 650) => { const t = bubble('<span class="dots"><i></i><i></i><i></i></span>', "bot typing"); setTimeout(() => { t.remove(); fn(); }, ms); };
+  const chips = (items) => { const d = document.createElement("div"); d.className = "chips"; d.innerHTML = items.map(([k, l]) => `<button data-q="${k}">${esc(l)}</button>`).join(""); body.appendChild(d); body.scrollTop = body.scrollHeight; };
+  const MENU = [["which", "Which app is for my business?"], ["price", "How much does it cost?"], ["offline", "Does it work without internet?"], ["demo", "I want a demo"], ["human", "Talk to a person"]];
+  const appLine = (a) => `<a class="chat-app" href="#app-${a.key}" style="--c4:${a.c[1]}"><img src="assets/icons/${a.key}.png" alt=""><span><b>${esc(a.name)}</b>${esc(a.for)}</span></a>`;
+  const ANS = {
+    which: () => { bubble("Here's the app for each kind of business. Tap one to see it and download it:"); bubble(APPS.map(appLine).join(""), "bot apps"); },
+    price: () => bubble("Every app is <b>free for 21 days</b> with all features on, no card needed. After that you choose a plan: by the month, 6 months, a year or for life. Prices depend on the app and the size of your business, so tell us about yours and we'll give you the exact price."),
+    offline: () => bubble("Yes. Everything runs on your own computer, so you keep selling when the internet or power goes off. The internet is only needed for extras like WhatsApp messages and backups."),
+    demo: () => bubble(`Happy to show you! We can set your app up with your own products. <a class="chat-wa" href="${wa("Hello Haven Nation, I'd like a demo.")}" target="_blank" rel="noopener">Book a demo on WhatsApp</a>`),
+    human: () => bubble(`We're on WhatsApp: <b>+971 56 359 3858</b>, or call <b>0706 929 812</b>. <a class="chat-wa" href="${wa("Hello Haven Nation!")}" target="_blank" rel="noopener">Open WhatsApp</a>`),
+  };
+  let started = false;
+  function start() {
+    if (started) return; started = true;
+    typing(() => { bubble("Hello 👋 Welcome to <b>Haven Nation</b>."); typing(() => { bubble("What would you like to know?"); chips(MENU); }, 500); }, 400);
+  }
+  function ask(k, label) {
+    bubble(esc(label), "me");
+    typing(() => { ANS[k](); chips(MENU.filter(([x]) => x !== k)); });
+  }
+  const toggle = (open) => { chat.classList.toggle("open", open); $("#chatBtn").setAttribute("aria-expanded", open); if (open) { start(); setTimeout(() => input.focus({ preventScroll: true }), 300); } };
+  $("#chatBtn").addEventListener("click", () => toggle(!chat.classList.contains("open")));
+  $("#chatClose").addEventListener("click", () => toggle(false));
+  body.addEventListener("click", (e) => { const b = e.target.closest("[data-q]"); if (!b) return; b.parentElement.remove(); ask(b.dataset.q, b.textContent); });
+  body.addEventListener("click", (e) => { if (e.target.closest(".chat-app") && innerWidth < 640) toggle(false); });
+  $("#chatForm").addEventListener("submit", (e) => {
+    e.preventDefault(); const t = input.value.trim(); if (!t) return;
+    bubble(esc(t), "me"); input.value = "";
+    typing(() => bubble(`Thanks! Tap below to send this to our team on WhatsApp, we'll answer you there. <a class="chat-wa" href="${wa(t)}" target="_blank" rel="noopener">Send on WhatsApp</a>`));
+  });
+  setTimeout(() => { if (!started) chat.classList.add("nudge"); }, 9000);
+})();
