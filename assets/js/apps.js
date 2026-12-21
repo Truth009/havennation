@@ -82,6 +82,22 @@ window.HN_APPS = [
     ],
   },
   {
+    key: "glowhaven", name: "Glowhaven", for: "Perfume & cosmetics shops",
+    line: "Every scent, every shade, every expiry date.",
+    c: ["#ffab95", "#ff8467", "#ef5a3c", "#d9452a"],
+    shots: [["sell", "The counter"], ["stock", "Expiring soon"], ["sets", "Gift sets"]],
+    features: [
+      ["Sizes × shades", "50 ml or 100 ml, Fair to Deep, each with its own barcode"],
+      ["Oils by the ml", "Attar and decants: 3, 6, 12 ml or any amount"],
+      ["Expiry dates", "An \"Expiring soon\" list so nothing goes off on the shelf"],
+      ["Testers", "Open a bottle as a tester; its cost shows in reports"],
+      ["Gift sets", "Made up from your own stock, at the right cost"],
+      ["Genuine perfume", "Expensive bottles sold by their own code"],
+      ["Customer notes", "Favourite scents, shade, skin type and allergies"],
+      ["Light & dark", "A soft, calm look, day or night"],
+    ],
+  },
+  {
     key: "partshaven", name: "Partshaven", for: "Auto spare parts",
     line: "Find the right part in seconds.",
     c: ["#93c5fd", "#60a5fa", "#2563eb", "#1d4ed8"],
