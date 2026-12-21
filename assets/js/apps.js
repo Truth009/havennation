@@ -98,6 +98,22 @@ window.HN_APPS = [
     ],
   },
   {
+    key: "salonhaven", name: "Salonhaven", for: "Salons, barbers, nails & spas",
+    line: "A full book, a happy chair, every commission right.",
+    c: ["#f0b9a2", "#d98fc4", "#a3458f", "#873577"],
+    shots: [["book", "The appointment book"], ["sell", "Paying for a booking"], ["team", "Team and commission"]],
+    features: [
+      ["Appointment book", "A column for each stylist, the day in half-hours"],
+      ["Walk-ins", "Added in one tap; see who is waiting and who is in the chair"],
+      ["WhatsApp reminders", "Remind the customer of their booking in one tap"],
+      ["Services with time", "Braids 4 hours, a cut 30 minutes, prices by length"],
+      ["Commission", "Each stylist's % on services and products, worked out for you"],
+      ["Customer cards", "Hair type, colour formula and allergies"],
+      ["Products & stock", "Sell hair care and nail polish; use stock in the salon"],
+      ["Mobile money", "MTN and Airtel at the counter, cash drawer, receipts"],
+    ],
+  },
+  {
     key: "partshaven", name: "Partshaven", for: "Auto spare parts",
     line: "Find the right part in seconds.",
     c: ["#93c5fd", "#60a5fa", "#2563eb", "#1d4ed8"],
