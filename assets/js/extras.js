@@ -92,6 +92,13 @@
       form.reset();
     });
     dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
+    // QR codes: ?review opens the review form (?review=tillhaven picks that app).
+    const q = new URLSearchParams(location.search);
+    if (q.has("review")) {
+      const key = byKey[q.get("review")] ? q.get("review") : "";
+      $("#reviews")?.scrollIntoView();
+      setTimeout(() => openReview(key), 400);
+    }
   }
 
   /* ---------- phones: the apps are for Windows, so offer to send the link instead ---------- */
