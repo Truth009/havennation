@@ -167,7 +167,9 @@
   const box = $("#orbit");
   const ring = { l1: $("#l1"), l2: $("#l2"), l3: $("#l3") };
   let t0 = performance.now(), heroOn = true;
-  new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; }).observe(box);
+  // Not shown (the hero video replaces the orbit and stars): no animation loops, saves phones' battery.
+  const orbitShown = box.offsetParent !== null && getComputedStyle(box).display !== "none";
+  new IntersectionObserver(([e]) => { heroOn = e.isIntersecting && orbitShown; }).observe(box);
   function frame(now) {
     const t = reduce ? 0.6 : (now - t0) / 1000;
     if (heroOn || reduce) {
@@ -194,9 +196,9 @@
         ic.style.opacity = 0.55 + 0.45 * (depth + 1) / 2;
       });
     }
-    if (!reduce) requestAnimationFrame(frame);
+    if (!reduce && orbitShown) (heroOn ? requestAnimationFrame(frame) : setTimeout(() => requestAnimationFrame(frame), 500));
   }
-  requestAnimationFrame(frame);
+  if (orbitShown) requestAnimationFrame(frame);
   // the whole globe leans toward the mouse
   if (!reduce && matchMedia("(hover: hover)").matches) {
     addEventListener("mousemove", (e) => {
@@ -225,7 +227,8 @@
     }
     if (!reduce && heroOn) requestAnimationFrame(drawStars); else if (!reduce) setTimeout(() => requestAnimationFrame(drawStars), 400);
   }
-  sizeStars(); addEventListener("resize", sizeStars); requestAnimationFrame(drawStars);
+  const starsShown = cv.offsetParent !== null && getComputedStyle(cv).display !== "none";
+  if (starsShown) { sizeStars(); addEventListener("resize", sizeStars); requestAnimationFrame(drawStars); }
 
   /* ---------- reveal, counters, steps line ---------- */
   const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
@@ -247,7 +250,8 @@
 
   /* ---------- nav ---------- */
   const nav = $(".nav"), burger = $("#burger"), links = $("#navLinks");
-  const onScroll = () => { nav.classList.toggle("solid", scrollY > 30); stepLine(); };
+  let ticking = false;
+  const onScroll = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; nav.classList.toggle("solid", scrollY > 30); if (steps) stepLine(); }); };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
   burger.addEventListener("click", () => { const o = !links.classList.contains("open"); links.classList.toggle("open", o); burger.setAttribute("aria-expanded", o); });
   links.addEventListener("click", (e) => { if (e.target.closest("a")) { links.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); } });

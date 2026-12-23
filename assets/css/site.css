@@ -510,3 +510,18 @@ h1, h2, h3, .stat b, [data-count], .step-n, .marquee-track span { font-variant-n
   .hero-media::after { display: none; }
   .hero-media img { object-position: 62% 40%; }
 }
+/* The closed chat box must not catch taps meant for the page underneath it */
+.chat { pointer-events: none; }
+.chat-btn { pointer-events: auto; }
+.chat-panel { pointer-events: none; }
+.chat.open .chat-panel { pointer-events: auto; }
+
+/* Phones: smoother scrolling and instant taps */
+a, button, summary, select, input, label, [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: rgba(242, 181, 68, .18); }
+@media (max-width: 820px), (hover: none) {
+  /* frosted-glass blur is heavy on phones while scrolling: plain white instead */
+  .nav.solid { background: rgba(255, 255, 255, .97); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .btn-ghost { backdrop-filter: none; -webkit-backdrop-filter: none; background: #fff; }
+  /* moving colour strip repaints every frame: keep it still on phones */
+  .topbar, .topbar .tb-free b { animation: none !important; }
+}
