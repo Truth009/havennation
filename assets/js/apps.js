@@ -85,7 +85,7 @@ window.HN_APPS = [
     key: "glowhaven", name: "Glowhaven", for: "Perfume & cosmetics shops",
     line: "Every scent, every shade, every expiry date.",
     c: ["#ffab95", "#ff8467", "#ef5a3c", "#d9452a"],
-    shots: [["sell", "The counter"], ["stock", "Expiring soon"], ["sets", "Gift sets"]],
+    shots: [["sell", "The counter"], ["stock", "Expiring soon"], ["products", "Every product"]],
     features: [
       ["Sizes × shades", "50 ml or 100 ml, Fair to Deep, each with its own barcode"],
       ["Oils by the ml", "Attar and decants: 3, 6, 12 ml or any amount"],
@@ -101,7 +101,7 @@ window.HN_APPS = [
     key: "salonhaven", name: "Salonhaven", for: "Salons, barbers, nails & spas",
     line: "A full book, a happy chair, every commission right.",
     c: ["#f0b9a2", "#d98fc4", "#a3458f", "#873577"],
-    shots: [["book", "The appointment book"], ["sell", "Paying for a booking"], ["team", "Team and commission"]],
+    shots: [["book", "The appointment book"], ["sell", "Paying for a booking"], ["products", "Services and products"]],
     features: [
       ["Appointment book", "A column for each stylist, the day in half-hours"],
       ["Walk-ins", "Added in one tap; see who is waiting and who is in the chair"],
@@ -165,7 +165,7 @@ window.HN_APPS = [
     key: "counthaven", name: "Count Haven", for: "Livestock counting", android: true,
     line: "Know how many animals you have. Every day.",
     c: ["#bef264", "#a3e635", "#65a30d", "#4d7c0f"],
-    shots: [["farm", "Farm mode"], ["home", "Counting at the gate"]],
+    shots: [["farm", "Farm mode"], ["gate", "Counting at the gate"], ["photo", "Count from a photo"]],
     features: [
       ["Gate counting", "Counts animals passing a gate or ramp"],
       ["Photo counting", "Chickens and pigs in a house"],

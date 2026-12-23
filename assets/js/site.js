@@ -19,8 +19,8 @@
       <div class="card-in">
         <div class="card-top"><img src="assets/icons/${a.key}.png" alt="" width="64" height="64" loading="lazy"><div><h3>${esc(a.name)}</h3><p class="for">${esc(a.for)}</p></div></div>
         <p class="line">${esc(a.line)}</p>
-        <ul>${a.features.slice(0, 4).map(([t, d]) => `<li><span><b style="color:#e8ebf2">${esc(t)}</b> · ${esc(d)}</span></li>`).join("")}</ul>
-        <div class="card-foot">${dlButtons(a)}<a class="more" href="#showcase" data-show="${a.key}">See it working →</a></div>
+        <ul>${a.features.slice(0, 4).map(([t, d]) => `<li><span><b style="color:#0f172a">${esc(t)}</b> · ${esc(d)}</span></li>`).join("")}</ul>
+        <div class="card-foot">${dlButtons(a)}<a class="more" href="${a.key}/">All about ${esc(a.name)} →</a><a class="more" href="#showcase" data-show="${a.key}">See it working here</a></div>
       </div>
     </article>`).join("");
 
@@ -92,7 +92,7 @@
     const tab = tabs.children[i];
     if (user || matchMedia("(max-width: 1100px)").matches) tabs.scrollTo({ left: tab.offsetLeft - tabs.clientWidth / 2 + tab.clientWidth / 2, behavior: reduce ? "auto" : "smooth" });
     $("#scTitle").textContent = `${a.name} — ${a.shots[0][1]}`;
-    screen.innerHTML = a.shots.map(([s, label]) => `<img src="assets/shots/${a.key}-${s}.png" alt="${esc(a.name)}: ${esc(label)}" width="1440" height="900">`).join("");
+    screen.innerHTML = a.shots.map(([s, label]) => `<img src="assets/shots/app/${a.key}-${s}-sm.webp" srcset="assets/shots/app/${a.key}-${s}-sm.webp 1280w, assets/shots/app/${a.key}-${s}.webp 2560w" sizes="(max-width: 900px) 100vw, 760px" alt="${esc(a.name)}: ${esc(label)}" width="1280" height="800">`).join("");
     thumbs.innerHTML = a.shots.length > 1 ? a.shots.map(([, label], k) => `<button type="button" data-k="${k}" aria-pressed="${k === 0}">${esc(label)}</button>`).join("") : "";
     requestAnimationFrame(() => requestAnimationFrame(() => setShot(0)));
     info.innerHTML = `<div class="fade-swap">
@@ -220,7 +220,7 @@
     for (const s of stars) {
       if (!reduce) { s.y -= s.s; if (s.y < -2) { s.y = cv.clientHeight + 2; s.x = Math.random() * cv.clientWidth; } }
       const a = 0.25 + 0.55 * Math.abs(Math.sin(now / 1400 + s.p));
-      ctx.fillStyle = `rgba(242, 199, 99, ${a})`;
+      ctx.fillStyle = `rgba(184, 134, 43, ${a * .6})`;
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
     }
     if (!reduce && heroOn) requestAnimationFrame(drawStars); else if (!reduce) setTimeout(() => requestAnimationFrame(drawStars), 400);
@@ -252,4 +252,24 @@
   burger.addEventListener("click", () => { const o = !links.classList.contains("open"); links.classList.toggle("open", o); burger.setAttribute("aria-expanded", o); });
   links.addEventListener("click", (e) => { if (e.target.closest("a")) { links.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); } });
   $("#year").textContent = new Date().getFullYear();
+})();
+
+// Logo globe spins (SVG animation); keep it still for people who turn motion off.
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("svg").forEach((s) => s.pauseAnimations?.());
+
+// Hero video: only on wide screens, never on data saver or when motion is turned off.
+// Phones and slow connections keep the still picture (no 1.5 MB download).
+(() => {
+  const v = document.getElementById("heroVideo");
+  if (!v) return;
+  const c = navigator.connection || {};
+  if (innerWidth <= 820 || c.saveData || /(^|-)2g$/.test(c.effectiveType || "") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const add = (src, type) => { const s = document.createElement("source"); s.src = src; s.type = type; v.appendChild(s); };
+  add(v.dataset.webm, "video/webm");
+  add(v.dataset.mp4, "video/mp4");
+  v.addEventListener("playing", () => v.classList.add("on"), { once: true });
+  v.load();
+  v.play().catch(() => {});
+  // Pause when the hero is off screen (saves battery)
+  new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause())).observe(v);
 })();
