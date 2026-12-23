@@ -20,6 +20,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=Unbounded:wght@900&family=Outfit:wght@800&family=Geist+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="assets/css/site.css?v=16">
+  <!-- Microsoft Clarity (visitor heatmaps/recordings) -->
+  <script>if(location.hostname==="havennation.app"){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zxsu62qnic");}</script>
 </head>
 <body>
   <a class="skip" href="#apps">Skip to the apps</a>
@@ -322,7 +324,7 @@
   </svg>
 
   <dialog class="rv-dialog" id="rvDialog">
-    <form id="rvForm" method="dialog">
+    <form id="rvForm" method="dialog" data-clarity-mask="true">
       <button class="x" type="button" data-close aria-label="Close">×</button>
       <div class="rv-fields">
         <h3>Write a review</h3>
@@ -339,7 +341,7 @@
   </dialog>
 
   <dialog class="rv-dialog lead-dialog" id="leadDialog">
-    <form id="leadForm" method="dialog">
+    <form id="leadForm" method="dialog" data-clarity-mask="true">
       <button class="x" type="button" data-close aria-label="Close">×</button>
       <div class="lead-fields">
         <div class="lead-head"><img id="leadIcon" src="assets/icons/tillhaven.png" alt="" width="56" height="56"><div><h3><span data-appname>Tillhaven</span> runs on your computer</h3></div></div>
@@ -362,7 +364,7 @@
         <button id="chatClose" aria-label="Close chat">×</button>
       </header>
       <div class="chat-body" id="chatBody"></div>
-      <form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Type your question…" maxlength="500" autocomplete="off"><button aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></svg></button></form>
+      <form class="chat-form" id="chatForm" data-clarity-mask="true"><input id="chatInput" placeholder="Type your question…" maxlength="500" autocomplete="off"><button aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></svg></button></form>
     </section>
     <button class="chat-btn" id="chatBtn" aria-label="Chat with us" aria-expanded="false">
       <svg class="i-chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
