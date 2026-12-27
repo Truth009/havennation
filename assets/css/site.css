@@ -525,3 +525,12 @@ a, button, summary, select, input, label, [role="button"] { touch-action: manipu
   /* moving colour strip repaints every frame: keep it still on phones */
   .topbar, .topbar .tb-free b { animation: none !important; }
 }
+
+/* Contact buttons: icons instead of phone numbers */
+.ci { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+.ci svg { width: 26px; height: 26px; }
+.ci-wa { background: #25d366; color: #fff; }
+.ci-call { background: #120d03; color: #f2c763; }
+.cta-line:hover .ci { transform: scale(1.06); }
+.ci { transition: transform .2s; }
+.chat-call { background: #120d03; color: #f2c763; }

@@ -150,7 +150,7 @@
     price: () => bubble("Every app is <b>free for 21 days</b> with all features on, no card needed. After that you choose a plan: by the month, 6 months, a year or for life. Prices depend on the app and the size of your business, so tell us about yours and we'll give you the exact price."),
     offline: () => bubble("Yes. Everything runs on your own computer, so you keep selling when the internet or power goes off. The internet is only needed for extras like WhatsApp messages and backups."),
     demo: () => bubble(`Happy to show you! We can set your app up with your own products. <a class="chat-wa" href="${wa("Hello Haven Nation, I'd like a demo.")}" target="_blank" rel="noopener">Book a demo on WhatsApp</a>`),
-    human: () => bubble(`We're on WhatsApp: <b>+971 56 359 3858</b>, or call <b>0706 929 812</b>. <a class="chat-wa" href="${wa("Hello Haven Nation!")}" target="_blank" rel="noopener">Open WhatsApp</a>`),
+    human: () => bubble(`A real person will help you on WhatsApp or by phone. <a class="chat-wa" href="${wa("Hello Haven Nation!")}" target="_blank" rel="noopener">WhatsApp us</a><a class="chat-wa chat-call" href="tel:+256706929812">Call us</a>`),
   };
   let started = false;
   function start() {

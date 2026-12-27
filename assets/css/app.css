@@ -136,3 +136,10 @@
   .ap-nav { background: rgba(255, 255, 255, .97); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .topbar, .topbar .tb-free b { animation: none !important; }
 }
+
+/* Contact buttons with icons (no phone numbers shown) */
+.ap-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 18px; }
+.ap-c { display: inline-flex; align-items: center; gap: 10px; padding: 7px 20px 7px 7px; border-radius: 999px; border: 1px solid rgba(15, 23, 42, .14); background: #fff; color: #0f172a; font-weight: 800; transition: transform .2s, box-shadow .2s; }
+.ap-c:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15, 23, 42, .12); }
+.ap-c .ci { width: 38px; height: 38px; }
+.ap-c .ci svg { width: 21px; height: 21px; }
