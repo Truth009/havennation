@@ -27,5 +27,7 @@
       "destination": "/:path",
       "permanent": true
     }
-  ]
+  ],
+  "buildCommand": "node _blog/build.cjs",
+  "outputDirectory": "dist"
 }
