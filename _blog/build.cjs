@@ -20,6 +20,16 @@ const APP_FOR = {
   makehaven: "small factories", farmhaven: "farms", counthaven: "counting livestock",
 };
 
+// Default cover picture for each app (real screenshots on the site).
+const COVER = {
+  tillhaven: "/assets/shots/app/tillhaven-sell.jpg", pharmhaven: "/assets/shots/app/pharmhaven-sell.jpg", carehaven: "/assets/shots/app/carehaven-today.jpg",
+  marthaven: "/assets/shots/app/marthaven-sell.jpg", stylehaven: "/assets/shots/app/stylehaven-sell.jpg", glowhaven: "/assets/shots/app/glowhaven-sell.jpg",
+  salonhaven: "/assets/shots/app/salonhaven-book.jpg", partshaven: "/assets/shots/app/partshaven-sell.jpg", makehaven: "/assets/shots/app/makehaven-production.jpg",
+  farmhaven: "/assets/shots/app/farmhaven-farm.jpg", counthaven: "/assets/shots/app/counthaven-gate.jpg",
+};
+const imgExists = (src) => /^\/(assets|blog\/images)\//.test(src) && fs.existsSync(path.join(ROOT, src));
+const small = (src) => { const sm = src.replace(/\.(jpg|jpeg|png|webp)$/i, "-sm.webp"); return fs.existsSync(path.join(ROOT, sm)) ? sm : src; };
+
 // ---------- copy the site ----------
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -70,6 +80,12 @@ function markdown(md) {
       if (m[1].length === 2) toc.push([id, m[2].replace(/^\d+[.)]\s+/, "")]);
       out.push(`<h${m[1].length} id="${id}">${inline(m[2])}</h${m[1].length}>`); i++; continue;
     }
+    if ((m = l.match(/^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)\s*$/))) {
+      if (!imgExists(m[2])) throw new Error("picture not found: " + m[2] + " (use a file under /assets/ or /blog/images/)");
+      if (!m[1].trim()) throw new Error("picture needs a description in the [ ]: " + m[2]);
+      out.push(`<figure class="bl-fig"><img src="${m[2]}" alt="${esc(m[1])}" loading="lazy" decoding="async">${m[3] ? `<figcaption>${inline(m[3])}</figcaption>` : ""}</figure>`);
+      i++; continue;
+    }
     if (/^\s*[-*]\s+/.test(l)) {
       const items = [];
       while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*[-*]\s+/, ""));
@@ -95,7 +111,7 @@ function markdown(md) {
       continue;
     }
     const p = [];
-    while (i < lines.length && lines[i].trim() && !/^(#{2,4}\s|\s*[-*]\s|\s*\d+[.)]\s|>|\|)/.test(lines[i])) p.push(lines[i++]);
+    while (i < lines.length && lines[i].trim() && !/^(#{2,4}\s|\s*[-*]\s|\s*\d+[.)]\s|>|\||!\[)/.test(lines[i])) p.push(lines[i++]);
     out.push(`<p>${inline(p.join(" "))}</p>`);
   }
   return { html: out.join("\n"), toc };
@@ -110,7 +126,11 @@ const posts = (fs.existsSync(POSTS) ? fs.readdirSync(POSTS) : [])
     for (const k of ["title", "description", "date"]) if (!meta[k]) throw new Error(`${f}: missing ${k}`);
     const slug = meta.slug || f.replace(/^\d{4}-\d{2}-\d{2}-/, "").replace(/\.md$/, "");
     const words = body.split(/\s+/).filter(Boolean).length;
-    return { ...meta, slug, apps: [].concat(meta.apps || []).filter((a) => APPS[a]), tags: [].concat(meta.tags || []), body, words, mins: Math.max(2, Math.round(words / 200)) };
+    const apps0 = [].concat(meta.apps || []).filter((a) => APPS[a]);
+    if (meta.image && !imgExists(meta.image)) throw new Error(`${f}: cover picture not found: ${meta.image}`);
+    const image = meta.image || COVER[apps0[0]] || COVER.tillhaven;
+    const imageAlt = meta.imageAlt || (meta.image ? meta.title : `${APPS[apps0[0]] || "Tillhaven"} screen`);
+    return { ...meta, image, imageAlt, slug, apps: [].concat(meta.apps || []).filter((a) => APPS[a]), tags: [].concat(meta.tags || []), body, words, mins: Math.max(2, Math.round(words / 200)) };
   })
   .filter((p) => p.draft !== "true" && p.date <= today)
   .sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -123,7 +143,7 @@ const globe = (() => {
 })();
 const v = Date.now().toString(36);
 const longDate = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-function shell({ title, desc, url, up, body, ld, ogType = "website" }) {
+function shell({ title, desc, url, up, body, ld, ogType = "website", og = "/assets/shots/app/tillhaven-sell.jpg" }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -138,7 +158,7 @@ function shell({ title, desc, url, up, body, ld, ogType = "website" }) {
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(desc)}">
   <meta property="og:url" content="${url}">
-  <meta property="og:image" content="${SITE}assets/shots/app/tillhaven-sell.jpg">
+  <meta property="og:image" content="${SITE}${og.slice(1)}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" type="application/rss+xml" title="Haven Nation blog" href="${SITE}blog/feed.xml">
   <link rel="icon" href="${up}assets/icons/tillhaven.png">
@@ -180,6 +200,7 @@ ${body}
 `;
 }
 const card = (p, up) => `<a class="bl-card" href="${up}blog/${p.slug}/">
+  <span class="bl-thumb"><img src="${up}${small(p.image).slice(1)}" alt="${esc(p.imageAlt)}" loading="lazy" decoding="async"></span>
   <span class="bl-meta">${longDate(p.date)} · ${p.mins} min read</span>
   <h2>${esc(p.title)}</h2>
   <p>${esc(p.description)}</p>
@@ -221,8 +242,9 @@ for (const p of posts) {
     url,
     up: "../../",
     ogType: "article",
+    og: p.image,
     ld: [
-      { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated || p.date,
+      { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.description, image: SITE + p.image.slice(1), datePublished: p.date, dateModified: p.updated || p.date,
         url, mainEntityOfPage: url, inLanguage: "en", wordCount: p.words, keywords: p.tags.join(", "),
         author: { "@type": "Organization", name: "Haven Nation", url: SITE }, publisher: { "@type": "Organization", name: "Haven Nation", url: SITE, logo: { "@type": "ImageObject", url: `${SITE}assets/icons/tillhaven.png` } } },
       { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
@@ -232,6 +254,7 @@ for (const p of posts) {
       <p class="bl-meta"><a href="../">Blog</a> · ${longDate(p.date)} · ${p.mins} min read</p>
       <h1>${esc(p.title)}</h1>
       <p class="bl-lead">${esc(p.description)}</p>
+      <figure class="bl-hero"><img src="../..${p.image}" alt="${esc(p.imageAlt)}" fetchpriority="high"></figure>
       ${toc.length > 2 ? `<nav class="bl-toc" aria-label="In this article"><b>In this article</b><ol>${toc.map(([id, t]) => `<li><a href="#${id}">${esc(t)}</a></li>`).join("")}</ol></nav>` : ""}
       <div class="bl-body">
 ${html}

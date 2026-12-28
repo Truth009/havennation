@@ -4,6 +4,8 @@ description: From the 2026 year of income, KRA expects business expenses to have
 date: 2026-12-28
 tags: [etims, kra, tax, kenya, records]
 apps: [marthaven, pharmhaven, tillhaven]
+image: /assets/shots/app/marthaven-reports.webp
+imageAlt: Marthaven report with sales, expenses and profit
 ---
 
 You paid for stock, rent, repairs and transport all year. But if an expense has no eTIMS invoice behind it, the Kenya Revenue Authority (KRA) may not accept it, and you could pay tax on a bigger profit than you really made. The end of the year is a good time to find the gaps.
@@ -52,6 +54,8 @@ Exclusions have conditions and can change. Keep your normal proof for these too,
 ### 1. List every 2026 expense
 
 Use your expense book, bank statement, M-Pesa statement and supplier files. Write down the date, supplier, amount and what it was for.
+
+![Tillhaven Expenses screen listing expenses with date, description and payment method](/assets/shots/app/tillhaven-expenses.webp "Expenses recorded in Tillhaven, each with the date, what it was for and how it was paid.")
 
 ### 2. Match each one to an eTIMS invoice
 

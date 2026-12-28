@@ -18,6 +18,8 @@ Both can work well. This guide explains the real differences so you can choose f
 
 **Offline POS:** the software is installed on a computer in your business, and the data is saved there. Several tills can connect to one main computer over the shop's own network, without the internet. You see the business from home through daily summaries or a remote view, depending on the system.
 
+![Tillhaven Reports screen showing sales, orders, expenses and profit](/assets/shots/app/tillhaven-reports.webp "An offline POS keeps every sale on your own computer: here, a day's report in Tillhaven.")
+
 ## Side by side
 
 | | Offline POS | Cloud POS |

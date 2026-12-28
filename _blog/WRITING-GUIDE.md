@@ -76,6 +76,36 @@ They do **NOT** connect to URA EFRIS, KRA eTIMS, TRA EFD or RRA EBM yet. Never s
   formulas, fields and crops, tasks.
 - **Count Haven** (/counthaven/) counts livestock with a camera (phone or CCTV) and sends counts to Farmhaven.
 
+## Pictures (every article needs them)
+
+Pictures make people click and keep reading. Every article must have:
+
+1. **A cover picture**: add `image:` and `imageAlt:` to the front matter. Pick the app screen that best fits the
+   topic, e.g. `image: /assets/shots/app/pharmhaven-stock.webp` and `imageAlt: Pharmhaven expiry and stock screen`.
+   (If you leave it out, the first app's main screen is used.)
+2. **One or two screenshots inside the text**, placed right after the paragraph they illustrate, on their own line:
+   `![Short description of what the picture shows](/assets/shots/app/marthaven-reports.webp "Caption: one sentence saying what the reader sees and why it matters.")`
+   The description in [ ] is required (for blind readers and Google).
+
+Use ONLY these files (all are real screenshots of the apps). The path is
+`/assets/shots/app/<app>-<screen>.webp`. **Open the file and look at it before you write the caption**, and describe
+only what is really on the screen (screens use example data in Uganda shillings):
+
+- carehaven: expenses, patients, services, team, today
+- counthaven: farm, gate, history, photo
+- farmhaven: animals, customers, farm, fields, formulas, order, sales, team
+- glowhaven: customers, products, reports, sales, sell, stock
+- makehaven: order, production, products, reports, sales, sell, team
+- marthaven: customers, order, products, reports, sales, sell, stock, team
+- partshaven: customers, order, products, reports, sales, sell, stock, team
+- pharmhaven: customers, medicines, order, sales, sell, stock, team
+- salonhaven: book, customers, products, reports, sales, sell, stock
+- stylehaven: customers, products, reports, sales, sell, stock, team
+- tillhaven: customers, expenses, kitchen, menu, orders, reports, sell, team
+
+If `blog/images/` exists, you may also use photos from it (see `blog/images/README.md` for what each one shows).
+Never download pictures from the internet, never use logos or pictures of other companies, never draw fake screens.
+
 ## Writing style
 
 - Plain, warm, practical English. Short sentences and paragraphs. Explain any technical word the first time.
@@ -102,6 +132,8 @@ description: One or two sentences (130 to 160 characters) shown on Google and on
 date: YYYY-MM-DD
 tags: [three, to, five]
 apps: [pharmhaven, marthaven]
+image: /assets/shots/app/pharmhaven-stock.webp
+imageAlt: Pharmhaven expiry and stock screen
 ---
 
 Article text in Markdown...
@@ -109,14 +141,15 @@ Article text in Markdown...
 
 `apps` must use these keys only: tillhaven, pharmhaven, carehaven, marthaven, stylehaven, glowhaven, salonhaven,
 partshaven, makehaven, farmhaven, counthaven. Supported Markdown: `##`/`###` headings, paragraphs, `-` lists,
-`1.` lists, `>` quotes, tables, **bold**, *italic*, [links](https://...). No images, no HTML.
+`1.` lists, `>` quotes, tables, **bold**, *italic*, [links](https://...), pictures as described above. No HTML.
 
 ## Check before publishing
 
 1. Run `node _blog/build.cjs` and make sure it ends with "blog: N article(s)" and no error.
-2. Re-read the article once as a strict editor: every fact sourced or general, every Haven feature on the list above,
+2. Check the cover and the 1 or 2 screenshots are there, fit the text, and their captions describe what is really on the screen.
+3. Re-read the article once as a strict editor: every fact sourced or general, every Haven feature on the list above,
    no invented numbers or stories, links work, title and description clear.
-3. Do not change any other file. Only the one new file in `blog/posts/` is allowed (anything else is rejected).
+4. Do not change any other file. Only the one new file in `blog/posts/` is allowed (anything else is rejected).
 
 ## Publishing
 

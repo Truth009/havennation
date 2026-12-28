@@ -4,6 +4,8 @@ description: Stock goes missing in almost every busy shop, pharmacy and restaura
 date: 2026-12-27
 tags: [stock, theft, staff, shops]
 apps: [marthaven, pharmhaven, stylehaven, partshaven]
+image: /assets/shots/app/marthaven-stock.webp
+imageAlt: Marthaven stock and expiry screen
 ---
 
 Most owners only notice missing stock when the shelf is empty or the money at the end of the month is less than it should be. By then it is hard to know what happened: was it theft, a mistake at the counter, a supplier who delivered short, or goods that expired at the back of the store?
@@ -46,6 +48,8 @@ Move small, expensive goods behind the counter or into a locked display, and kee
 
 In pharmacies, supermarkets and cosmetics shops, a large part of "missing" value is actually goods that **expired or got damaged** and were thrown away without being recorded. Write off expired and damaged stock properly, with a reason, so you can see how much it really costs you each month. Selling the oldest stock first (first expiry, first out) reduces it a lot.
 
+![Pharmhaven Expiry and stock screen listing medicines that expire soon](/assets/shots/app/pharmhaven-stock.webp "In Pharmhaven, medicines that expire soon and medicines running low are listed on one screen.")
+
 ## 8. Compare sales with stock used
 
 If you make food, mix products or sell by weight, check that what you sold matches what you used. A restaurant that sold 40 plates of chicken should have used about 40 portions of chicken. When stock used is much higher than sales, something is leaving without being paid for, or portions are too big.
@@ -59,6 +63,8 @@ Selling on credit ("on account") is normal, but it is also an easy place for mon
 Owners who check sales, cash, cancellations and stock every day lose much less than owners who check once a month. It does not need to take long: total sales, cash counted, cancellations and discounts, and anything unusual.
 
 If you cannot be at the shop, get the day's summary sent to your phone. Staff behave differently when they know the owner looks every day.
+
+![Marthaven Reports screen with sales, expenses, profit and payments](/assets/shots/app/marthaven-reports.webp "Marthaven's daily report: sales, expenses, profit and how customers paid, with a button to send it on WhatsApp.")
 
 ## What software can do for you
 
