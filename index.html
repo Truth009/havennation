@@ -18,8 +18,11 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%2307090d' stroke='%23f2b544' stroke-width='4'/%3E%3Cellipse cx='32' cy='32' rx='26' ry='8' fill='none' stroke='%23f2b544' stroke-width='3'/%3E%3Cellipse cx='32' cy='32' rx='11' ry='26' fill='none' stroke='%23f2b544' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=Unbounded:wght@900&family=Outfit:wght@800&family=Geist+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=19">
+  <link rel="preload" as="image" href="assets/video/hero-cafe-sm.webp" imagesrcset="assets/video/hero-cafe-sm.webp 900w, assets/video/hero-cafe.webp 1600w" imagesizes="100vw" fetchpriority="high">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=Unbounded:wght@900&family=Outfit:wght@800&family=Geist+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=Unbounded:wght@900&family=Outfit:wght@800&family=Geist+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=Unbounded:wght@900&family=Outfit:wght@800&family=Geist+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"></noscript>
+  <link rel="stylesheet" href="assets/css/site.css?v=20">
   <!-- Microsoft Clarity (visitor heatmaps/recordings) -->
   <script>if(location.hostname==="havennation.app"){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zxsu62qnic");}</script>
   <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
@@ -58,8 +61,8 @@
     <!-- HERO -->
     <section class="hero has-video">
       <div class="hero-media" aria-hidden="true">
-        <img src="assets/video/hero-cafe.jpg" alt="" width="1600" height="900" fetchpriority="high">
-        <video id="heroVideo" muted loop playsinline preload="none" poster="assets/video/hero-cafe.jpg" data-webm="assets/video/hero-cafe.webm" data-mp4="assets/video/hero-cafe.mp4"></video>
+        <img src="assets/video/hero-cafe-sm.webp" srcset="assets/video/hero-cafe-sm.webp 900w, assets/video/hero-cafe.webp 1600w" sizes="100vw" alt="" width="1600" height="900" fetchpriority="high" decoding="async">
+        <video id="heroVideo" muted loop playsinline preload="none" poster="assets/video/hero-cafe.webp" data-webm="assets/video/hero-cafe.webm" data-mp4="assets/video/hero-cafe.mp4"></video>
       </div>
       <canvas class="stars" id="stars" aria-hidden="true"></canvas>
       <div class="wrap hero-in">
@@ -376,10 +379,10 @@
     </button>
   </div>
 
-  <script src="assets/js/apps.js?v=7"></script>
-  <script src="assets/js/reviews.js?v=7"></script>
-  <script src="assets/js/site.js?v=11"></script>
+  <script src="assets/js/apps.js?v=7" defer></script>
+  <script src="assets/js/reviews.js?v=7" defer></script>
+  <script src="assets/js/site.js?v=11" defer></script>
   <script src="assets/js/track.js?v=1" defer></script>
-  <script src="assets/js/extras.js?v=10"></script>
+  <script src="assets/js/extras.js?v=10" defer></script>
 </body>
 </html>
