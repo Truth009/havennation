@@ -33,7 +33,7 @@
     const used = APPS.filter((a) => REVIEWS.some((r) => r.app === a.key));
     tabs.innerHTML = [`<button class="rv-tab${filter === "all" ? " on" : ""}" data-f="all">All apps</button>`]
       .concat(APPS.map((a) => { const n = REVIEWS.filter((r) => r.app === a.key).length;
-        return `<button class="rv-tab${filter === a.key ? " on" : ""}" data-f="${a.key}" style="--c4:${a.c[1]}"><img src="assets/icons/${a.key}.png" alt="">${esc(a.name)}${n ? ` <span>${n}</span>` : ""}</button>`; })).join("");
+        return `<button class="rv-tab${filter === a.key ? " on" : ""}" data-f="${a.key}" style="--c4:${a.c[1]}"><img src="/assets/icons/${a.key}.png" alt="">${esc(a.name)}${n ? ` <span>${n}</span>` : ""}</button>`; })).join("");
     void used;
   }
   function renderList() {
@@ -48,7 +48,7 @@
     }
     list.innerHTML = rs.map((r, i) => { const a = byKey[r.app] || { name: r.app, c: ["#f2b544", "#f2b544", "#f2b544", "#f2b544"], key: r.app };
       return `<figure class="rv reveal in" style="--c4:${a.c[1]};--d:${(i % 3) * .06}s">
-        <div class="rv-top">${starRow(r.stars)}<span class="rv-app"><img src="assets/icons/${a.key}.png" alt="">${esc(a.name)}</span></div>
+        <div class="rv-top">${starRow(r.stars)}<span class="rv-app"><img src="/assets/icons/${a.key}.png" alt="">${esc(a.name)}</span></div>
         <blockquote>“${esc(r.text)}”</blockquote>
         <figcaption><b>${esc(r.name)}</b>${esc([r.business, r.town].filter(Boolean).join(" · "))}${r.date ? `<time>${esc(r.date)}</time>` : ""}</figcaption></figure>`; }).join("");
   }
@@ -56,6 +56,21 @@
     renderTabs(); renderList();
     tabs.addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; renderTabs(); renderList(); });
   }
+  /* ---------- reviews block on each app page ---------- */
+  document.querySelectorAll("[data-app-reviews]").forEach((box) => {
+    const a = byKey[box.dataset.appReviews]; if (!a) return;
+    const rs = REVIEWS.filter((r) => r.app === a.key);
+    const avg = rs.length ? rs.reduce((t, r) => t + r.stars, 0) / rs.length : 0;
+    box.innerHTML = rs.length
+      ? `<div class="ap-rv-sum">${starRow(avg)}<b>${avg.toFixed(1)}</b><span>${rs.length} review${rs.length > 1 ? "s" : ""} from real ${esc(a.name)} users</span></div>
+        <div class="rv-grid">${rs.map((r) => `<figure class="rv in"><div class="rv-top">${starRow(r.stars)}</div><blockquote>“${esc(r.text)}”</blockquote>
+        <figcaption><b>${esc(r.name)}</b>${esc([r.business, r.town].filter(Boolean).join(" · "))}${r.date ? `<time>${esc(r.date)}</time>` : ""}</figcaption></figure>`).join("")}</div>
+        <button class="btn btn-gold btn-sm" data-write="${a.key}">Write a review</button>`
+      : `<div class="rv-empty"><div class="rv-empty-stars">${starRow(5)}</div><h3>Be the first to review ${esc(a.name)}</h3>
+        <p>We only show reviews from real customers. Using ${esc(a.name)}? Tell other business owners how it's going.</p>
+        <button class="btn btn-gold btn-sm" data-write="${a.key}">Write a review</button></div>`;
+  });
+
   document.addEventListener("click", (e) => {
     const r = e.target.closest("[data-rv]"); if (r && tabs) { filter = r.dataset.rv; renderTabs(); renderList(); }
     const w = e.target.closest("[data-write]"); if (w) { e.preventDefault(); openReview(w.dataset.write, +w.dataset.stars || 5); }
@@ -112,7 +127,7 @@
       const a = e.target.closest('a.dl[data-kind="exe"]'); if (!a) return;
       e.preventDefault(); leadApp = byKey[a.dataset.dl] || APPS[0];
       lead.style.setProperty("--c4", leadApp.c[1]);
-      $("#leadIcon").src = `assets/icons/${leadApp.key}.png`;
+      $("#leadIcon").src = `/assets/icons/${leadApp.key}.png`;
       lead.querySelectorAll("[data-appname]").forEach((x) => (x.textContent = leadApp.name));
       lf.querySelector(".lead-fields").hidden = false; lf.querySelector(".lead-done").hidden = true;
       lead.showModal();
@@ -144,7 +159,7 @@
   const typing = (fn, ms = 650) => { const t = bubble('<span class="dots"><i></i><i></i><i></i></span>', "bot typing"); setTimeout(() => { t.remove(); fn(); }, ms); };
   const chips = (items) => { const d = document.createElement("div"); d.className = "chips"; d.innerHTML = items.map(([k, l]) => `<button data-q="${k}">${esc(l)}</button>`).join(""); body.appendChild(d); body.scrollTop = body.scrollHeight; };
   const MENU = [["which", "Which app is for my business?"], ["price", "How much does it cost?"], ["offline", "Does it work without internet?"], ["demo", "I want a demo"], ["human", "Talk to a person"]];
-  const appLine = (a) => `<a class="chat-app" href="#app-${a.key}" style="--c4:${a.c[1]}"><img src="assets/icons/${a.key}.png" alt=""><span><b>${esc(a.name)}</b>${esc(a.for)}</span></a>`;
+  const appLine = (a) => `<a class="chat-app" href="/${a.key}/" style="--c4:${a.c[1]}"><img src="/assets/icons/${a.key}.png" alt=""><span><b>${esc(a.name)}</b>${esc(a.for)}</span></a>`;
   const ANS = {
     which: () => { bubble("Here's the app for each kind of business. Tap one to see it and download it:"); bubble(APPS.map(appLine).join(""), "bot apps"); },
     price: () => bubble("Every app is <b>free for 21 days</b> with all features on, no card needed. After that you choose a plan: by the month, 6 months, a year or for life. Prices depend on the app and the size of your business, so tell us about yours and we'll give you the exact price."),

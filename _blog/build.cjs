@@ -348,6 +348,33 @@ for (const key of Object.keys(APPS)) {
   }
   fs.writeFileSync(f, h);
 }
+// chat button + review form + phone download helper on every page (taken from the home page)
+const homeHtml = fs.readFileSync(path.join(OUT, "index.html"), "utf8");
+const wStart = homeHtml.indexOf('<dialog class="rv-dialog" id="rvDialog">');
+const wEnd = homeHtml.indexOf('<script src="assets/js/apps.js');
+const extrasV = (homeHtml.match(/extras\.js\?v=(\w+)/) || [])[1] || v;
+const WIDGETS = wStart > 0 && wEnd > wStart
+  ? homeHtml.slice(wStart, wEnd).replace(/src="assets\//g, 'src="/assets/') +
+    `<script src="/assets/js/apps.js?v=${v}"></script>\n  <script src="/assets/js/reviews.js?v=${v}"></script>\n  <script src="/assets/js/extras.js?v=${extrasV}"></script>\n`
+  : "";
+function addWidgets(file) {
+  let h = fs.readFileSync(file, "utf8");
+  if (!WIDGETS || h.includes('id="chat"')) return;
+  fs.writeFileSync(file, h.replace("</body>", "  " + WIDGETS + "</body>"));
+}
+for (const key of Object.keys(APPS)) {
+  const f = path.join(OUT, key, "index.html");
+  if (!fs.existsSync(f)) continue;
+  let h = fs.readFileSync(f, "utf8");
+  h = h.replace('<section class="ap-cta wrap" id="download">', `<section class="wrap ap-reviews" id="reviews" aria-labelledby="rvh"><h2 id="rvh">${APPS[key]} reviews</h2><div data-app-reviews="${key}"></div></section>
+
+    <section class="ap-cta wrap" id="download">`);
+  fs.writeFileSync(f, h);
+  addWidgets(f);
+}
+const walkBlog = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) { if (f !== "images") walkBlog(p); } else if (f === "index.html") addWidgets(p); } };
+walkBlog(path.join(OUT, "blog"));
+
 // friendly 404 page
 fs.writeFileSync(path.join(OUT, "404.html"), shell({
   title: "Page not found | Haven Nation", desc: "This page does not exist. See the Haven Nation apps and guides.", url: SITE, up: "/",
@@ -356,5 +383,6 @@ fs.writeFileSync(path.join(OUT, "404.html"), shell({
       <p style="margin-top:22px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn btn-gold" href="/#apps">See the 11 apps</a><a class="btn" href="/blog/">Read the guides</a></p></section>
     ${posts.length ? `<section class="wrap bl-list">${guideCards(posts.slice(0, 3), "/")}</section>` : ""}`,
 }).replace('<link rel="canonical" href="' + SITE + '">', '<meta name="robots" content="noindex">'));
+addWidgets(path.join(OUT, "404.html"));
 
 console.log(`site copied to dist/; blog: ${posts.length} article(s)`);

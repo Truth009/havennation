@@ -534,3 +534,9 @@ a, button, summary, select, input, label, [role="button"] { touch-action: manipu
 .cta-line:hover .ci { transform: scale(1.06); }
 .ci { transition: transform .2s; }
 .chat-call { background: #120d03; color: #f2c763; }
+/* reviews block on app pages */
+.ap-reviews { padding-top: 56px; padding-bottom: 10px; }
+.ap-reviews h2 { font: 800 clamp(26px, 3.4vw, 38px)/1.15 "Playfair Display", Georgia, serif; margin-bottom: 20px; }
+.ap-rv-sum { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.ap-rv-sum span { color: var(--muted); }
+.rv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-bottom: 18px; }
