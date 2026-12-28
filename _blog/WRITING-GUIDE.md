@@ -80,9 +80,10 @@ They do **NOT** connect to URA EFRIS, KRA eTIMS, TRA EFD or RRA EBM yet. Never s
 
 Pictures make people click and keep reading. Every article must have:
 
-1. **A cover picture**: add `image:` and `imageAlt:` to the front matter. Pick the app screen that best fits the
-   topic, e.g. `image: /assets/shots/app/pharmhaven-stock.webp` and `imageAlt: Pharmhaven expiry and stock screen`.
-   (If you leave it out, the first app's main screen is used.)
+1. **A cover picture**: add `image:` and `imageAlt:` to the front matter. **Use a real photo from `blog/images/`**
+   (read `blog/images/README.md` for what each photo shows and pick the one that best fits the topic and business type),
+   e.g. `image: /blog/images/pharmacy-customer-advice.webp` and `imageAlt: Pharmacist showing a medicine box to a customer`.
+   Try not to reuse the cover of the last 3 articles. If no photo fits, use an app screenshot (list below).
 2. **One or two screenshots inside the text**, placed right after the paragraph they illustrate, on their own line:
    `![Short description of what the picture shows](/assets/shots/app/marthaven-reports.webp "Caption: one sentence saying what the reader sees and why it matters.")`
    The description in [ ] is required (for blind readers and Google).
@@ -103,7 +104,7 @@ only what is really on the screen (screens use example data in Uganda shillings)
 - stylehaven: customers, products, reports, sales, sell, stock, team
 - tillhaven: customers, expenses, kitchen, menu, orders, reports, sell, team
 
-If `blog/images/` exists, you may also use photos from it (see `blog/images/README.md` for what each one shows).
+You may also place one photo from `blog/images/` inside the text the same way, if it really helps.
 Never download pictures from the internet, never use logos or pictures of other companies, never draw fake screens.
 
 ## Writing style

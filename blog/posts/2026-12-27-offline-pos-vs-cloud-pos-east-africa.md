@@ -4,6 +4,8 @@ description: Cloud POS systems are popular, but they stop when the internet does
 date: 2026-12-27
 tags: [pos, software, offline, internet]
 apps: [tillhaven, marthaven, pharmhaven]
+image: /blog/images/cafe-cashier-till.webp
+imageAlt: Café worker using a touch-screen till at the counter
 ---
 
 When you choose a point-of-sale (POS) system for your restaurant, shop or pharmacy, one question matters more in East Africa than almost anywhere else: **what happens when the internet goes off?**

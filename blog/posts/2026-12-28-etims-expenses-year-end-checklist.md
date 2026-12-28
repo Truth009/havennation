@@ -4,8 +4,8 @@ description: From the 2026 year of income, KRA expects business expenses to have
 date: 2026-12-28
 tags: [etims, kra, tax, kenya, records]
 apps: [marthaven, pharmhaven, tillhaven]
-image: /assets/shots/app/marthaven-reports.webp
-imageAlt: Marthaven report with sales, expenses and profit
+image: /blog/images/businesswoman-phone-call.webp
+imageAlt: Businesswoman talking on her phone in the city
 ---
 
 You paid for stock, rent, repairs and transport all year. But if an expense has no eTIMS invoice behind it, the Kenya Revenue Authority (KRA) may not accept it, and you could pay tax on a bigger profit than you really made. The end of the year is a good time to find the gaps.

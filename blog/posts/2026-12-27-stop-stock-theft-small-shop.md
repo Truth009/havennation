@@ -4,8 +4,8 @@ description: Stock goes missing in almost every busy shop, pharmacy and restaura
 date: 2026-12-27
 tags: [stock, theft, staff, shops]
 apps: [marthaven, pharmhaven, stylehaven, partshaven]
-image: /assets/shots/app/marthaven-stock.webp
-imageAlt: Marthaven stock and expiry screen
+image: /blog/images/shop-owner-counter.webp
+imageAlt: Shopkeeper leaning on the counter of a small shop full of goods
 ---
 
 Most owners only notice missing stock when the shelf is empty or the money at the end of the month is less than it should be. By then it is hard to know what happened: was it theft, a mistake at the counter, a supplier who delivered short, or goods that expired at the back of the store?
