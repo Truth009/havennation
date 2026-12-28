@@ -27,6 +27,21 @@ const COVER = {
   salonhaven: "/assets/shots/app/salonhaven-book.jpg", partshaven: "/assets/shots/app/partshaven-sell.jpg", makehaven: "/assets/shots/app/makehaven-production.jpg",
   farmhaven: "/assets/shots/app/farmhaven-farm.jpg", counthaven: "/assets/shots/app/counthaven-gate.jpg",
 };
+function imgSize(src) {
+  try {
+    const b = fs.readFileSync(path.join(ROOT, src));
+    if (b.toString("ascii", 0, 4) === "RIFF") {
+      const t = b.toString("ascii", 12, 16);
+      if (t === "VP8X") return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+      if (t === "VP8 ") return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+      if (t === "VP8L") { const n = b.readUInt32LE(21); return [1 + (n & 0x3fff), 1 + ((n >> 14) & 0x3fff)]; }
+    }
+    if (b[0] === 0x89) return [b.readUInt32BE(16), b.readUInt32BE(20)];
+    if (b[0] === 0xff) { let i = 2; while (i < b.length) { const m = b[i + 1], l = b.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xc3) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + l; } }
+  } catch {}
+  return null;
+}
+const wh = (src) => { const d = imgSize(src); return d ? ` width="${d[0]}" height="${d[1]}"` : ""; };
 const imgExists = (src) => /^\/(assets|blog\/images)\//.test(src) && fs.existsSync(path.join(ROOT, src));
 const small = (src) => { const sm = src.replace(/\.(jpg|jpeg|png|webp)$/i, "-sm.webp"); return fs.existsSync(path.join(ROOT, sm)) ? sm : src; };
 
@@ -83,7 +98,7 @@ function markdown(md) {
     if ((m = l.match(/^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)\s*$/))) {
       if (!imgExists(m[2])) throw new Error("picture not found: " + m[2] + " (use a file under /assets/ or /blog/images/)");
       if (!m[1].trim()) throw new Error("picture needs a description in the [ ]: " + m[2]);
-      out.push(`<figure class="bl-fig"><img src="${m[2]}" alt="${esc(m[1])}" loading="lazy" decoding="async">${m[3] ? `<figcaption>${inline(m[3])}</figcaption>` : ""}</figure>`);
+      out.push(`<figure class="bl-fig"><img src="${m[2]}"${wh(m[2])} alt="${esc(m[1])}" loading="lazy" decoding="async">${m[3] ? `<figcaption>${inline(m[3])}</figcaption>` : ""}</figure>`);
       i++; continue;
     }
     if (/^\s*[-*]\s+/.test(l)) {
@@ -143,7 +158,7 @@ const globe = (() => {
 })();
 const v = Date.now().toString(36);
 const longDate = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-function shell({ title, desc, url, up, body, ld, ogType = "website", og = "/assets/shots/app/tillhaven-sell.jpg" }) {
+function shell({ title, desc, url, up, body, ld, ogType = "website", og = "/assets/shots/app/tillhaven-sell.jpg", ogAlt = "Haven Nation", extraHead = "" }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -161,7 +176,15 @@ function shell({ title, desc, url, up, body, ld, ogType = "website", og = "/asse
   <meta property="og:image" content="${SITE}${og.slice(1)}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" type="application/rss+xml" title="Haven Nation blog" href="${SITE}blog/feed.xml">
-  <link rel="icon" href="${up}assets/icons/tillhaven.png">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:image:alt" content="${esc(ogAlt)}">
+${extraHead}  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(desc)}">
+  <meta name="twitter:image" content="${SITE}${og.slice(1)}">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/assets/brand/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/brand/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Outfit:wght@800&family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -200,7 +223,7 @@ ${body}
 `;
 }
 const card = (p, up) => `<a class="bl-card" href="${up}blog/${p.slug}/">
-  <span class="bl-thumb"><img src="${up}${small(p.image).slice(1)}" alt="${esc(p.imageAlt)}" loading="lazy" decoding="async"></span>
+  <span class="bl-thumb"><img src="${up}${small(p.image).slice(1)}"${wh(small(p.image))} alt="${esc(p.imageAlt)}" loading="lazy" decoding="async"></span>
   <span class="bl-meta">${longDate(p.date)} · ${p.mins} min read</span>
   <h2>${esc(p.title)}</h2>
   <p>${esc(p.description)}</p>
@@ -243,6 +266,8 @@ for (const p of posts) {
     up: "../../",
     ogType: "article",
     og: p.image,
+    ogAlt: p.imageAlt,
+    extraHead: `  <meta property="article:published_time" content="${p.date}">\n  <meta property="article:modified_time" content="${p.updated || p.date}">\n${p.tags.map((t) => `  <meta property="article:tag" content="${esc(t)}">\n`).join("")}`,
     ld: [
       { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.description, image: SITE + p.image.slice(1), datePublished: p.date, dateModified: p.updated || p.date,
         url, mainEntityOfPage: url, inLanguage: "en", wordCount: p.words, keywords: p.tags.join(", "),
@@ -254,7 +279,7 @@ for (const p of posts) {
       <p class="bl-meta"><a href="../">Blog</a> · ${longDate(p.date)} · ${p.mins} min read</p>
       <h1>${esc(p.title)}</h1>
       <p class="bl-lead">${esc(p.description)}</p>
-      <figure class="bl-hero"><img src="../..${p.image}" alt="${esc(p.imageAlt)}" fetchpriority="high"></figure>
+      <figure class="bl-hero"><img src="../..${p.image}"${wh(p.image)} alt="${esc(p.imageAlt)}" fetchpriority="high"></figure>
       ${toc.length > 2 ? `<nav class="bl-toc" aria-label="In this article"><b>In this article</b><ol>${toc.map(([id, t]) => `<li><a href="#${id}">${esc(t)}</a></li>`).join("")}</ol></nav>` : ""}
       <div class="bl-body">
 ${html}
@@ -281,7 +306,55 @@ ${posts.slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${SIT
 const smFile = path.join(OUT, "sitemap.xml");
 let sm = fs.existsSync(smFile) ? fs.readFileSync(smFile, "utf8") : '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n';
 const extra = [`  <url><loc>${SITE}blog/</loc><lastmod>${posts[0]?.date || today}</lastmod><changefreq>weekly</changefreq></url>`]
-  .concat(posts.map((p) => `  <url><loc>${SITE}blog/${p.slug}/</loc><lastmod>${p.updated || p.date}</lastmod></url>`));
+  .concat(posts.map((p) => `  <url><loc>${SITE}blog/${p.slug}/</loc><lastmod>${p.updated || p.date}</lastmod><image:image><image:loc>${SITE}${p.image.slice(1)}</image:loc></image:image></url>`));
 sm = sm.replace(/<\/urlset>\s*$/, extra.join("\n") + "\n</urlset>\n");
 fs.writeFileSync(smFile, sm);
+// ---------- whole-site SEO pass ----------
+const BRAND_ICONS = '<link rel="icon" href="/favicon.ico" sizes="48x48">\n  <link rel="icon" href="/assets/brand/icon.svg" type="image/svg+xml">\n  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">\n  <link rel="manifest" href="/assets/brand/site.webmanifest">';
+if (fs.existsSync(path.join(OUT, "assets/brand/favicon.ico"))) fs.copyFileSync(path.join(OUT, "assets/brand/favicon.ico"), path.join(OUT, "favicon.ico"));
+const guideCards = (list, up) => list.map((q) => card(q, up)).join("\n");
+const guidesCss = (up) => `<link rel="stylesheet" href="${up}assets/css/blog.css?v=${v}">\n</head>`;
+// home page
+{
+  const f = path.join(OUT, "index.html");
+  let h = fs.readFileSync(f, "utf8");
+  h = h.replace(/<link rel="icon" href="data:image\/svg\+xml[^>]*>/, BRAND_ICONS);
+  h = h.replace(/("@type":"Organization","name":"Haven Nation","url":"https:\/\/havennation\.app\/")/, `$1,"logo":"${SITE}assets/brand/icon-512.png","image":"${SITE}assets/brand/icon-512.png","description":"Offline business software for restaurants, pharmacies, clinics, shops, salons, factories and farms in East Africa."`);
+  if (!h.includes('"@type":"WebSite"')) h = h.replace("</head>", `  <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "Haven Nation", alternateName: "HavenNation", url: SITE, inLanguage: "en" })}</script>\n</head>`);
+  if (posts.length) {
+    h = h.replace("</head>", guidesCss(""));
+    h = h.replace('<footer class="foot">', `<section class="wrap bl-home" aria-labelledby="guides">
+    <div class="bl-home-head"><h2 id="guides">Guides for running your business</h2><a href="blog/">All guides →</a></div>
+    <div class="bl-list">${guideCards(posts.slice(0, 3), "")}</div>
+  </section>
+  <footer class="foot">`);
+  }
+  fs.writeFileSync(f, h);
+}
+// app pages: related guides
+for (const key of Object.keys(APPS)) {
+  const f = path.join(OUT, key, "index.html");
+  if (!fs.existsSync(f)) continue;
+  let h = fs.readFileSync(f, "utf8");
+  const rel = posts.filter((q) => q.apps.includes(key)).slice(0, 3);
+  if (rel.length) {
+    h = h.replace("</head>", guidesCss("../"));
+    h = h.replace('<section class="ap-cta wrap" id="download">', `<section class="wrap bl-home" aria-labelledby="guides">
+      <div class="bl-home-head"><h2 id="guides">Guides for ${APP_FOR[key]}</h2><a href="../blog/">All guides →</a></div>
+      <div class="bl-list">${guideCards(rel, "../")}</div>
+    </section>
+
+    <section class="ap-cta wrap" id="download">`);
+  }
+  fs.writeFileSync(f, h);
+}
+// friendly 404 page
+fs.writeFileSync(path.join(OUT, "404.html"), shell({
+  title: "Page not found | Haven Nation", desc: "This page does not exist. See the Haven Nation apps and guides.", url: SITE, up: "/",
+  ld: { "@context": "https://schema.org", "@type": "WebPage", name: "Page not found" },
+  body: `    <section class="wrap bl-head"><p class="bl-kicker">Page not found</p><h1>This page is not here</h1><p>It may have moved. Try one of these:</p>
+      <p style="margin-top:22px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn btn-gold" href="/#apps">See the 11 apps</a><a class="btn" href="/blog/">Read the guides</a></p></section>
+    ${posts.length ? `<section class="wrap bl-list">${guideCards(posts.slice(0, 3), "/")}</section>` : ""}`,
+}).replace('<link rel="canonical" href="' + SITE + '">', '<meta name="robots" content="noindex">'));
+
 console.log(`site copied to dist/; blog: ${posts.length} article(s)`);

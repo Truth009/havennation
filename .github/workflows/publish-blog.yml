@@ -35,3 +35,11 @@ jobs:
           git merge --no-ff "origin/$GITHUB_REF_NAME" -m "Blog: publish $GITHUB_REF_NAME"
           git push origin main
           git push origin --delete "$GITHUB_REF_NAME"
+      - name: Tell Bing and other search engines (IndexNow)
+        continue-on-error: true
+        run: |
+          sleep 90
+          urls=$(git diff --name-only --diff-filter=A HEAD~1 HEAD -- blog/posts | sed -E 's#blog/posts/[0-9]{4}-[0-9]{2}-[0-9]{2}-(.*)\.md#"https://havennation.app/blog/\1/"#' | paste -sd, -)
+          [ -n "$urls" ] || exit 0
+          curl -s -o /dev/null -w "IndexNow %{http_code}\n" -X POST https://api.indexnow.org/indexnow -H "Content-Type: application/json; charset=utf-8" \
+            -d "{\"host\":\"havennation.app\",\"key\":\"715010b93ecc341a31d62b5f0f310ba2\",\"keyLocation\":\"https://havennation.app/715010b93ecc341a31d62b5f0f310ba2.txt\",\"urlList\":[$urls,\"https://havennation.app/blog/\"]}"

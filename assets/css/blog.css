@@ -65,3 +65,9 @@
 .bl-fig { margin: 30px 0; }
 .bl-fig img { border-radius: 16px; border: 1px solid var(--line2); box-shadow: 0 10px 30px rgba(15, 23, 42, .08); }
 .bl-fig figcaption { margin-top: 10px; font-size: 14.5px; line-height: 1.5; color: var(--muted); text-align: center; }
+/* guides section on the home page and app pages */
+.bl-home { padding-top: 56px; padding-bottom: 20px; }
+.bl-home-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.bl-home-head h2 { font: 800 clamp(26px, 3.4vw, 38px)/1.15 "Playfair Display", Georgia, serif; text-wrap: balance; color: var(--text); }
+.bl-home-head a { font-weight: 700; color: var(--gold); }
+.bl-home .bl-list { padding-top: 22px; }
