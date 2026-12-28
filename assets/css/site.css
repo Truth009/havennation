@@ -540,3 +540,4 @@ a, button, summary, select, input, label, [role="button"] { touch-action: manipu
 .ap-rv-sum { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
 .ap-rv-sum span { color: var(--muted); }
 .rv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-bottom: 18px; }
+.chat-live { width: 100%; border: 0; cursor: pointer; font: inherit; font-weight: 800; background: linear-gradient(120deg, #c8952f, #f2c763); color: #140e02; }

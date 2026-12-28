@@ -160,12 +160,34 @@
   const chips = (items) => { const d = document.createElement("div"); d.className = "chips"; d.innerHTML = items.map(([k, l]) => `<button data-q="${k}">${esc(l)}</button>`).join(""); body.appendChild(d); body.scrollTop = body.scrollHeight; };
   const MENU = [["which", "Which app is for my business?"], ["price", "How much does it cost?"], ["offline", "Does it work without internet?"], ["demo", "I want a demo"], ["human", "Talk to a person"]];
   const appLine = (a) => `<a class="chat-app" href="/${a.key}/" style="--c4:${a.c[1]}"><img src="/assets/icons/${a.key}.png" alt=""><span><b>${esc(a.name)}</b>${esc(a.for)}</span></a>`;
+  /* live chat (Tawk.to): its own bubble stays hidden; our chat opens it when someone is online */
+  const TAWK = "https://embed.tawk.to/6b3277bec92a9543c8894f92/1kaui7gl3";
+  window.Tawk_API = window.Tawk_API || {}; window.Tawk_LoadStart = new Date();
+  const T = window.Tawk_API;
+  const live = () => { try { return T.getStatus && T.getStatus() === "online"; } catch { return false; } };
+  const status = $("#chat .chat-head span");
+  const showStatus = () => { if (status) status.innerHTML = live() ? '<i class="live"></i>Online now: chat with us live' : '<i class="live"></i>We reply on WhatsApp'; };
+  T.onLoad = () => { try { T.hideWidget(); } catch {} showStatus(); };
+  T.onStatusChange = showStatus;
+  T.onChatMinimized = () => { try { T.hideWidget(); } catch {} };
+  let tawkAsked = false;
+  function loadTawk() {
+    if (tawkAsked) return; tawkAsked = true;
+    const s1 = document.createElement("script"); s1.async = true; s1.src = TAWK; s1.charset = "UTF-8"; s1.setAttribute("crossorigin", "*");
+    document.head.appendChild(s1);
+  }
+  if (document.readyState === "complete") setTimeout(loadTawk, 2500); else addEventListener("load", () => setTimeout(loadTawk, 2500));
+  function openLive() {
+    toggle(false);
+    try { T.showWidget(); T.maximize(); } catch { window.open(wa("Hello Haven Nation!"), "_blank", "noopener"); }
+  }
+  const liveBtn = '<button class="chat-wa chat-live" type="button" data-live>Chat live now</button>';
   const ANS = {
     which: () => { bubble("Here's the app for each kind of business. Tap one to see it and download it:"); bubble(APPS.map(appLine).join(""), "bot apps"); },
     price: () => bubble("Every app is <b>free for 21 days</b> with all features on, no card needed. After that you choose a plan: by the month, 6 months, a year or for life. Prices depend on the app and the size of your business, so tell us about yours and we'll give you the exact price."),
     offline: () => bubble("Yes. Everything runs on your own computer, so you keep selling when the internet or power goes off. The internet is only needed for extras like WhatsApp messages and backups."),
     demo: () => bubble(`Happy to show you! We can set your app up with your own products. <a class="chat-wa" href="${wa("Hello Haven Nation, I'd like a demo.")}" target="_blank" rel="noopener">Book a demo on WhatsApp</a>`),
-    human: () => bubble(`A real person will help you on WhatsApp or by phone. <a class="chat-wa" href="${wa("Hello Haven Nation!")}" target="_blank" rel="noopener">WhatsApp us</a><a class="chat-wa chat-call" href="tel:+256706929812">Call us</a>`),
+    human: () => live() ? bubble(`We're online right now. Tap to chat with a real person here, or use WhatsApp. ${liveBtn}<a class="chat-wa" href="${wa("Hello Haven Nation!")}" target="_blank" rel="noopener">WhatsApp us</a>`) : bubble(`A real person will help you on WhatsApp or by phone. <a class="chat-wa" href="${wa("Hello Haven Nation!")}" target="_blank" rel="noopener">WhatsApp us</a><a class="chat-wa chat-call" href="tel:+256706929812">Call us</a>`),
   };
   let started = false;
   function start() {
@@ -176,15 +198,18 @@
     bubble(esc(label), "me");
     typing(() => { ANS[k](); chips(MENU.filter(([x]) => x !== k)); });
   }
-  const toggle = (open) => { chat.classList.toggle("open", open); $("#chatBtn").setAttribute("aria-expanded", open); if (open) { start(); setTimeout(() => input.focus({ preventScroll: true }), 300); } };
+  const toggle = (open) => { if (open) loadTawk(); chat.classList.toggle("open", open); $("#chatBtn").setAttribute("aria-expanded", open); if (open) { start(); setTimeout(() => input.focus({ preventScroll: true }), 300); } };
   $("#chatBtn").addEventListener("click", () => toggle(!chat.classList.contains("open")));
   $("#chatClose").addEventListener("click", () => toggle(false));
   body.addEventListener("click", (e) => { const b = e.target.closest("[data-q]"); if (!b) return; b.parentElement.remove(); ask(b.dataset.q, b.textContent); });
+  body.addEventListener("click", (e) => { if (e.target.closest("[data-live]")) openLive(); });
   body.addEventListener("click", (e) => { if (e.target.closest(".chat-app") && innerWidth < 640) toggle(false); });
   $("#chatForm").addEventListener("submit", (e) => {
     e.preventDefault(); const t = input.value.trim(); if (!t) return;
     bubble(esc(t), "me"); input.value = "";
-    typing(() => bubble(`Thanks! Tap below to send this to our team on WhatsApp, we'll answer you there. <a class="chat-wa" href="${wa(t)}" target="_blank" rel="noopener">Send on WhatsApp</a>`));
+    typing(() => live()
+      ? bubble(`Good question! Someone from our team is online now. Tap to chat live and ask them, or send it on WhatsApp. ${liveBtn}<a class="chat-wa" href="${wa(t)}" target="_blank" rel="noopener">Send on WhatsApp</a>`)
+      : bubble(`Thanks! Tap below to send this to our team on WhatsApp, we'll answer you there. <a class="chat-wa" href="${wa(t)}" target="_blank" rel="noopener">Send on WhatsApp</a>`));
   });
   setTimeout(() => { if (!started) chat.classList.add("nudge"); }, 9000);
 })();
