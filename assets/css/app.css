@@ -33,6 +33,14 @@
 .ap-ticks li::before { content: ""; position: absolute; left: 14px; top: 50%; width: 10px; height: 6px; border: solid var(--c6); border-width: 0 0 2.5px 2.5px; transform: translateY(-70%) rotate(-45deg); }
 
 .ap-gallery { padding-block: 40px; }
+.ap-machine { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: center; padding-block: 20px 30px; }
+.ap-machine img { width: 100%; height: auto; display: block; border-radius: 28px; background: #fff; box-shadow: 0 30px 60px -30px rgba(16, 24, 40, .25); }
+.ap-machine h2 { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.1; margin: 0 0 12px; }
+.ap-machine p { font-size: 17px; line-height: 1.6; color: var(--muted, #4b5563); margin: 0 0 16px; max-width: 46ch; }
+.ap-machine ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.ap-machine li { position: relative; padding-left: 28px; font-weight: 600; }
+.ap-machine li::before { content: ""; position: absolute; left: 4px; top: 7px; width: 10px; height: 6px; border: solid var(--c6); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+@media (max-width: 900px) { .ap-machine { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
 .ap-shot { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 3fr); gap: 36px; align-items: center; margin-bottom: 64px; }
 .ap-shot.flip { grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); }
 .ap-shot.flip .zoom { order: 2; }
