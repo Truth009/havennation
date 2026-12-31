@@ -44,6 +44,26 @@
   ],
   "redirects": [
     {
+      "source": "/review",
+      "destination": "/#write-review",
+      "permanent": false
+    },
+    {
+      "source": "/review/",
+      "destination": "/#write-review",
+      "permanent": false
+    },
+    {
+      "source": "/review/:app([a-z]+)",
+      "destination": "/#write-review-:app",
+      "permanent": false
+    },
+    {
+      "source": "/review/:app([a-z]+)/",
+      "destination": "/#write-review-:app",
+      "permanent": false
+    },
+    {
       "source": "/havennation",
       "destination": "/",
       "permanent": true

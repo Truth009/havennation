@@ -88,6 +88,10 @@
     stars = n; paint(); form.querySelector(".rv-sent").hidden = true; form.querySelector(".rv-fields").hidden = false;
     dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
   }
+  // havennation.app/review (and /review/tillhaven) opens the form straight away: for QR codes,
+  // receipts and WhatsApp messages.
+  const wr = /^#write-review(?:-([a-z]+))?$/.exec(location.hash);
+  if (wr && dlg) { const k = APPS.some((a) => a.key === wr[1]) ? wr[1] : ""; setTimeout(() => { $("#reviews")?.scrollIntoView(); openReview(k); }, 300); }
   if (form) {
     form.querySelector(".pick").addEventListener("click", (e) => { const s = e.target.closest("i"); if (!s) return; stars = +s.dataset.s; paint(); });
     form.addEventListener("submit", async (e) => {
