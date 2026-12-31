@@ -5,4 +5,6 @@
 // { app: "tillhaven", stars: 5, name: "Grace N.", business: "Sunrise Café", town: "Kampala",
 //   date: "2026-12", text: "What the customer wrote." },
 window.HN_REVIEWS = [
+  { app: "tillhaven", stars: 5, name: "Pedson", business: "Chapati Hub", town: "Mbarara", date: "2027-01",
+    text: "Tillhaven helped me a lot to track my sales and profits. Before, I had many leakages in the kitchen where workers used to steal products, but now I can track everything with Tillhaven." },
 ];
