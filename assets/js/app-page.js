@@ -73,11 +73,14 @@
     return Math.max(step, Math.round(v / step) * step);
   };
   const fmt = (usd, c) => (c === "USD" ? "$" + usd.toLocaleString("en-US") : `${c} ${round(usd * rates[c], c).toLocaleString("en-US")}`);
-  const show = (c) => {
+  const show = (c, flip) => {
     if (c !== "USD" && !rates[c]) c = "USD";
     pick.value = c;
     document.querySelectorAll(".m[data-usd]").forEach((el) => {
+      el.dataset.cu = ""; // stops a count-up that is still running
       el.textContent = fmt(+el.dataset.usd, c);
+      const big = el.closest(".pr-price b");
+      if (flip && big) { big.classList.remove("pr-flip"); void big.offsetWidth; big.classList.add("pr-flip"); }
       el.closest(".pr-price")?.classList.toggle("pr-long", c !== "USD");
     });
     const note = document.querySelector("[data-cur-note]");
@@ -87,7 +90,39 @@
   let saved = null;
   try { saved = localStorage.getItem("hn-cur"); } catch {}
   show(saved || guess());
-  pick.addEventListener("change", () => { try { localStorage.setItem("hn-cur", pick.value); } catch {} show(pick.value); });
+  pick.addEventListener("change", () => { try { localStorage.setItem("hn-cur", pick.value); } catch {} show(pick.value, true); });
+})();
+
+// Prices motion: cards rise in one by one, the big prices count up, a light follows the mouse.
+(() => {
+  const sec = document.querySelector(".ap-prices");
+  if (!sec || matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  sec.classList.add("pr-anim");
+  const countUp = (el) => {
+    const text = el.textContent, m = /^(\D*)([\d,]+)(.*)$/.exec(text);
+    if (!m) return;
+    const to = +m[2].replace(/,/g, ""), t0 = performance.now(), dur = 1100, id = String(t0);
+    el.dataset.cu = id;
+    const step = (t) => {
+      if (el.dataset.cu !== id) return;
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = m[1] + Math.round(to * e).toLocaleString("en-US") + m[3];
+      if (k < 1) requestAnimationFrame(step); else el.textContent = text;
+    };
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    sec.classList.add("in");
+    sec.querySelectorAll(".pr-price .m").forEach((el, i) => setTimeout(() => countUp(el), 250 + i * 110));
+  }, { threshold: 0.18 });
+  io.observe(sec);
+  sec.querySelectorAll(".pr-card").forEach((card) => card.addEventListener("pointermove", (e) => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    card.style.setProperty("--my", `${e.clientY - r.top}px`);
+  }));
 })();
 
 // Logo globe spins (SVG animation); keep it still for people who turn motion off.
